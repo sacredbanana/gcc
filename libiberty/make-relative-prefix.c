@@ -73,6 +73,10 @@ relative prefix can be found, return @code{NULL}.
 #include <err.h>
 #endif
 
+#if defined(__MACH__)
+#include <mach-o/dyld.h>
+#endif
+
 #ifndef R_OK
 #define R_OK 4
 #define W_OK 2
