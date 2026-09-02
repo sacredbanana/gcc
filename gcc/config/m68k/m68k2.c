@@ -68,6 +68,7 @@ struct m68k_args
   long regs_already_used;
   int last_arg_reg;
   int last_arg_len;
+  int arg_num;
   tree current_param_type; /* New field: formal type of the current argument.  */
   tree fntype; /* initial function type */
 };
@@ -110,6 +111,7 @@ m68k_init_cumulative_args (CUMULATIVE_ARGS *cump, tree fntype, tree decl)
 
   cum->last_arg_reg = -1;
   cum->regs_already_used = 0;
+  cum->arg_num = 0;
 
   if (!fntype && decl)
     fntype = TREE_TYPE(decl);
@@ -232,6 +234,8 @@ m68k_function_arg_advance (cumulative_args_t cum_v, machine_mode, const_tree, bo
 
   DPRINTF((stderr, "m68k_function_arg_advance1 %p\r\n", cum));
 
+  ++cum->arg_num;
+
   if (cum->last_arg_reg != -1)
     {
       int count;
@@ -338,8 +342,33 @@ m68k_function_arg (cumulative_args_t cum_v, machine_mode mode, const_tree type, 
   if (asmtree)
     {
       int i;
+      tree fntype = cum->fntype;
+      tree arg_types = TYPE_ARG_TYPES(fntype);
+      tree this_arg_type = NULL;
+      machine_mode unpromoted_mode;
+      int arg_index = 0;
+
       cum->last_arg_reg = TREE_INT_CST_LOW(TREE_VALUE(TREE_VALUE(asmtree)));
-      cum->last_arg_len = HARD_REGNO_NREGS(cum->last_arg_reg, mode);
+
+      /* Find the correct argument type from fntype by position for data regs */
+      /* cum->arg_num tells us which argument we're processing */
+      if (cum->last_arg_reg < 8)
+	for (this_arg_type = arg_types; this_arg_type; this_arg_type = TREE_CHAIN(this_arg_type))
+	{
+	  if (arg_index == cum->arg_num) /* You need to track arg_num in cum */
+	  {
+	    tree arg_type = TREE_VALUE(this_arg_type);
+	    unpromoted_mode = TYPE_MODE(arg_type);
+	    break;
+	  }
+	  arg_index++;
+	}
+
+      /* Fallback: use type */
+      if (!this_arg_type)
+        unpromoted_mode = TYPE_MODE(type);
+
+      cum->last_arg_len = HARD_REGNO_NREGS(cum->last_arg_reg, unpromoted_mode);
 
       for (i = 0; i < cum->last_arg_len; i++)
 	{
@@ -350,7 +379,8 @@ m68k_function_arg (cumulative_args_t cum_v, machine_mode mode, const_tree type, 
 	    }
 	  cum->regs_already_used |= (1 << (cum->last_arg_reg + i));
 	}
-      return gen_rtx_REG (mode, cum->last_arg_reg);
+
+      return gen_rtx_REG (unpromoted_mode, cum->last_arg_reg);
     }
   return _m68k_function_arg (cum, mode, type);
 }

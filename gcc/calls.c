@@ -2054,7 +2054,50 @@ load_register_parameters (struct arg_data *args, int num_actuals,
 
 	  else if (nregs == -1)
 	    {
-	      emit_move_insn (reg, args[i].value);
+#ifdef TARGET_M68K
+      rtx val = args[i].value;
+      machine_mode reg_mode = GET_MODE(reg);
+      machine_mode val_mode = GET_MODE(val);
+
+      /* If val is a MEM, we may need to handle it differently */
+      if (MEM_P(val))
+      {
+        /* For MEM, we might want to load into the register directly */
+        if (GET_MODE_SIZE(reg_mode) < GET_MODE_SIZE(val_mode))
+        {
+          /* If the value is wider than the register, truncate it */
+          rtx tmp = gen_reg_rtx(reg_mode);
+          emit_move_insn(tmp, val);
+          emit_move_insn(reg, tmp);
+        }
+        else
+        {
+          /* Direct move */
+          emit_move_insn(reg, val);
+        }
+      }
+      else if (REG_P(val))
+      {
+        /* If val is a register and wider, use a subreg */
+        if (GET_MODE_SIZE(reg_mode) < GET_MODE_SIZE(val_mode))
+        {
+          rtx subreg = gen_lowpart_SUBREG(reg_mode, val);
+          emit_move_insn(reg, subreg);
+        }
+        else
+        {
+          emit_move_insn(reg, val);
+        }
+      }
+      else
+      {
+        /* Other cases (CONST_INT, etc.) */
+        emit_move_insn(reg, val);
+      }
+#else
+      emit_move_insn(reg, args[i].value);
+#endif
+
 #ifdef BLOCK_REG_PADDING
 	      /* Handle case where we have a value that needs shifting
 		 up to the msb.  eg. a QImode value and we're padding
