@@ -2059,29 +2059,24 @@ load_register_parameters (struct arg_data *args, int num_actuals,
       machine_mode reg_mode = GET_MODE(reg);
       machine_mode val_mode = GET_MODE(val);
 
-      /* If val is a MEM, we may need to handle it differently */
       if (MEM_P(val))
       {
-        /* For MEM, we might want to load into the register directly */
         if (GET_MODE_SIZE(reg_mode) < GET_MODE_SIZE(val_mode))
         {
-          /* If the value is wider than the register, truncate it */
-          rtx tmp = gen_reg_rtx(reg_mode);
-          emit_move_insn(tmp, val);
-          emit_move_insn(reg, tmp);
+          /* Adjust the MEM mode to match reg_mode (taking the low part) */
+          rtx low_mem = adjust_address(val, reg_mode, 0);
+          emit_move_insn(reg, low_mem);
         }
         else
         {
-          /* Direct move */
           emit_move_insn(reg, val);
         }
       }
       else if (REG_P(val))
       {
-        /* If val is a register and wider, use a subreg */
         if (GET_MODE_SIZE(reg_mode) < GET_MODE_SIZE(val_mode))
         {
-          rtx subreg = gen_lowpart_SUBREG(reg_mode, val);
+          rtx subreg = gen_lowpart(reg_mode, val);
           emit_move_insn(reg, subreg);
         }
         else
@@ -2091,8 +2086,9 @@ load_register_parameters (struct arg_data *args, int num_actuals,
       }
       else
       {
-        /* Other cases (CONST_INT, etc.) */
-        emit_move_insn(reg, val);
+        /* For CONST_INT or void-mode constants, gen_lowpart handles truncation */
+        rtx low_val = gen_lowpart_if_possible(reg_mode, val);
+        emit_move_insn(reg, low_val ? low_val : val);
       }
 #else
       emit_move_insn(reg, args[i].value);
