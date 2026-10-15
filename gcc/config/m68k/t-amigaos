@@ -1,6 +1,6 @@
 # Makefile fragment for AmigaOS target.
 
-EXTRA_OBJS += amigaos.o m68k2.o m68k_68000_10_costs.o m68k_68020_costs.o m68k_68030_costs.o m68k_68040_costs.o m68k_68080_costs.o
+EXTRA_OBJS += amigaos.o m68k2.o m68k_costs.o
 
 # Extra object file linked to the cc1* executables.
 amigaos.o: $(srcdir)/config/m68k/amigaos.c $(CONFIG_H)
@@ -9,19 +9,7 @@ amigaos.o: $(srcdir)/config/m68k/amigaos.c $(CONFIG_H)
 m68k2.o: $(srcdir)/config/m68k/m68k2.c $(CONFIG_H)
 	$(CXX) -c $(ALL_CFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) $< $(OUTPUT_OPTION)
 
-m68k_68000_10_costs.o: $(srcdir)/config/m68k/m68k_68000_10_costs.c $(CONFIG_H)
-	$(CXX) -c $(ALL_CFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) $< $(OUTPUT_OPTION)
-
-m68k_68020_costs.o: $(srcdir)/config/m68k/m68k_68020_costs.c $(CONFIG_H)
-	$(CXX) -c $(ALL_CFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) $< $(OUTPUT_OPTION)
-
-m68k_68030_costs.o: $(srcdir)/config/m68k/m68k_68030_costs.c $(CONFIG_H)
-	$(CXX) -c $(ALL_CFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) $< $(OUTPUT_OPTION)
-
-m68k_68040_costs.o: $(srcdir)/config/m68k/m68k_68040_costs.c $(CONFIG_H)
-	$(CXX) -c $(ALL_CFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) $< $(OUTPUT_OPTION)
-
-m68k_68080_costs.o: $(srcdir)/config/m68k/m68k_68080_costs.c $(CONFIG_H)
+m68k_costs.o: $(srcdir)/config/m68k/m68k_costs.c $(CONFIG_H)
 	$(CXX) -c $(ALL_CFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) $< $(OUTPUT_OPTION)
 
 # Additional target dependent options for compiling libgcc.a.  This just
@@ -42,9 +30,28 @@ amigacollect2.o: amigacollect2.c
 ### end-GG-local
 
 # Support for building multiple version of libgcc, libquadmath, libobjc and libstdc++-v3
-MULTILIB_OPTIONS    = fbaserel/fbaserel32 mcpu=68020 m68881
-MULTILIB_DIRNAMES   = libb libb32 libm020 libm881
+MULTILIB_OPTIONS    = fbaserel/fbaserel32 mcpu=68020/mcpu=68060 m68881
+MULTILIB_DIRNAMES   = libb libb32 libm020 libm060 libm881
 MULTILIB_EXTRA_OPTS = 
-MULTILIB_EXCEPTIONS = fbaserel/m68881 \
-                      fbaserel32 fbaserel32/m68881 \
-                      m68881
+MULTILIB_EXCEPTIONS = fbaserel/m68881 fbaserel/mcpu=68060/m68881 \
+                      fbaserel32 fbaserel32/m68881 fbaserel32/mcpu=68060/m68881 \
+                      m68881 mcpu=68060/m68881
+# Every spelling of a 68020-class or better CPU selects the multilib built for
+# it. Without these matches only -m68020, -mcpu=68020, -m68060 and -mcpu=68060
+# leave the 68000 libraries: -m68030, -m68040, -m68020-40, -m68020-60 and every
+# -march= spelling linked the 68000 libgcc, libstdc++ and libnix into code
+# generated for an 020 or better.
+# -mhard-float is the same option as -m68881 (both set MASK_HARD_FLOAT, so
+# doubles come back in fp0); without the match it linked the soft-float libm,
+# whose results in d0/d1 the caller never looked at.
+MULTILIB_MATCHES    = mcpu?68020=mcpu?68030 mcpu?68020=mcpu?68040 \
+                      mcpu?68020=m68020-40 mcpu?68020=m68020-60 \
+                      mcpu?68020=march?68020 mcpu?68020=march?68030 \
+                      mcpu?68020=march?68040 mcpu?68060=march?68060 \
+                      m68881=mhard-float
+# No 060 libraries are built with the FPU enabled; a 68060 with -m68881 or
+# -mhard-float takes the 020/68881 libraries, which run on it, instead of
+# falling through to the 68000 soft-float libraries.
+MULTILIB_REUSE      = mcpu.68020/m68881=mcpu.68060/m68881 \
+                      fbaserel/mcpu.68020/m68881=fbaserel/mcpu.68060/m68881 \
+                      fbaserel32/mcpu.68020/m68881=fbaserel32/mcpu.68060/m68881

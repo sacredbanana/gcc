@@ -2121,7 +2121,7 @@ output_btst (rtx *operands, rtx countop, rtx dataop, rtx_insn *insn, int signpos
 
   if (GET_CODE (countop) == CONST_INT)
     {
-      register int count = INTVAL (countop);
+      int count = INTVAL (countop);
       /* If COUNT is bigger than size of storage unit in use,
 	 advance to the containing unit of same size.  */
       if (count > signpos)
@@ -3471,93 +3471,20 @@ m68k_tls_reference_p (rtx x, bool legitimate_p)
 
 #define USE_MOVQ(i)	((unsigned) ((i) + 128) <= 255)
 
-/* Return the type of move that should be used for integer I.  */
-
-M68K_CONST_METHOD
-m68k_const_method (HOST_WIDE_INT i)
-{
-  unsigned u;
-
-  if (USE_MOVQ (i))
-    return MOVQ;
-
-  /* The ColdFire doesn't have byte or word operations.  */
-  /* FIXME: This may not be useful for the m68060 either.  */
-  if (!TARGET_COLDFIRE)
-    {
-      /* if -256 < N < 256 but N is not in range for a moveq
-	 N^ff will be, so use moveq #N^ff, dreg; not.b dreg.  */
-      if (USE_MOVQ (i ^ 0xff))
-	return NOTB;
-      /* Likewise, try with not.w */
-      if (USE_MOVQ (i ^ 0xffff))
-	return NOTW;
-      /* This is the only value where neg.w is useful */
-      if (i == -65408)
-	return NEGW;
-    }
-
-  /* Try also with swap.  */
-  u = i;
-  if (USE_MOVQ ((u >> 16) | (u << 16)))
-    return SWAP;
-
-  if (TARGET_ISAB || TARGET_68080)
-    {
-      /* Try using MVZ/MVS with an immediate value to load constants.  */
-      if (i >= 0 && i <= 65535)
-	return MVZ;
-      if (i >= -32768 && i <= 32767)
-	return MVS;
-    }
-
-  /* Otherwise, use move.l */
-  return MOVL;
-}
-
 extern bool
-m68k_68000_10_costs (rtx x, machine_mode mode, int outer_code,
-		int opno, int *total, bool speed );
-
-extern bool
-m68k_68020_costs (rtx x, machine_mode mode, int outer_code,
-		int opno, int *total, bool speed );
-
-extern bool
-m68k_68030_costs (rtx x, machine_mode mode, int outer_code,
-		int opno, int *total, bool speed );
-
-extern bool
-m68k_68040_costs (rtx x, machine_mode mode, int outer_code,
-		int opno, int *total, bool speed );
-
-extern bool
-m68k_68080_costs (rtx x, machine_mode mode, int outer_code,
-		int opno, int *total, bool speed );
+m68k_costs (rtx x,
+	    machine_mode mode,
+	    int outer_code ATTRIBUTE_UNUSED,
+	    int opno ATTRIBUTE_UNUSED,
+	    int *total,
+	    bool speed);
 
 static bool
 m68k_rtx_costs (rtx x, machine_mode mode, int outer_code,
 		int opno,
 		int *total, bool speed )
 {
-  bool r;
-  if (TUNE_68000_10)
-    r =  m68k_68000_10_costs(x, mode, outer_code, opno, total, speed);
-  else
-  if (m68k_tune == u68020)
-    r = m68k_68020_costs(x, mode, outer_code, opno, total, speed);
-  else
-  if (m68k_tune == u68030)
-    r = m68k_68030_costs(x, mode, outer_code, opno, total, speed);
-  else
-  if (m68k_tune == u68040 || m68k_tune == u68020_40)
-    r = m68k_68040_costs(x, mode, outer_code, opno, total, speed);
-  else
-    r = m68k_68080_costs(x, mode, outer_code, opno, total, speed);
-
-//  fprintf(stderr, "cost: %d\t", *total);
-//  debug(x);
-
+  bool r = m68k_costs(x, mode, outer_code, opno, total, speed);
   return r;
 }
 
@@ -4294,9 +4221,9 @@ fp_reg_operand (rtx op, machine_mode mode ATTRIBUTE_UNUSED)
 int
 emit_move_sequence (rtx *operands, machine_mode mode, rtx scratch_reg)
 {
-  register rtx operand0 = operands[0];
-  register rtx operand1 = operands[1];
-  register rtx tem;
+  rtx operand0 = operands[0];
+  rtx operand1 = operands[1];
+  rtx tem;
 
   if (scratch_reg
       && reload_in_progress && GET_CODE (operand0) == REG
@@ -4941,7 +4868,7 @@ print_fp_const(const char * cmd, const char * prec, rtx x)
 	      {
 	        long l;
 	        REAL_VALUE_TO_TARGET_SINGLE (*r, l);
-	        sprintf (buf, "%s%s #0x%lx,%%0", cmd, p, l & 0xFFFFFFFF, buf2);
+	        sprintf (buf, "%s%s #0x%lx,%%0", cmd, p, l & 0xFFFFFFFF);
 	        return buf;
 	    }
 	    break;
@@ -4950,7 +4877,7 @@ print_fp_const(const char * cmd, const char * prec, rtx x)
 	      {
 		long l[2];
 		REAL_VALUE_TO_TARGET_DOUBLE (*r, l);
-		sprintf (buf, "%s%s #0x%lx%08lx,%%0", cmd, p, l[0] & 0xFFFFFFFF, l[1] & 0xFFFFFFFF, buf2);
+		sprintf (buf, "%s%s #0x%lx%08lx,%%0", cmd, p, l[0] & 0xFFFFFFFF, l[1] & 0xFFFFFFFF);
 		return buf;
 	      }
 	    break;
@@ -4959,7 +4886,7 @@ print_fp_const(const char * cmd, const char * prec, rtx x)
 	      {
 	        long l[3];
 	        REAL_VALUE_TO_TARGET_LONG_DOUBLE (*r, l);
-	        sprintf (buf, "%s%s #0x%lx%08lx%08lx,%%0", cmd, p, l[0] & 0xFFFFFFFF, l[1] & 0xFFFFFFFF, l[2] & 0xFFFFFFFF, buf2);
+	        sprintf (buf, "%s%s #0x%lx%08lx%08lx,%%0", cmd, p, l[0] & 0xFFFFFFFF, l[1] & 0xFFFFFFFF, l[2] & 0xFFFFFFFF);
 	        return buf;
 	      }
 	    break;
@@ -5847,7 +5774,7 @@ output_andsi3 (rtx *operands)
 const char *
 output_iorsi3 (rtx *operands)
 {
-  register int logval;
+  int logval;
   if (GET_CODE (operands[2]) == CONST_INT
       && INTVAL (operands[2]) >> 16 == 0
       && (DATA_REG_P (operands[0])
@@ -5883,7 +5810,7 @@ output_iorsi3 (rtx *operands)
 const char *
 output_xorsi3 (rtx *operands)
 {
-  register int logval;
+  int logval;
   if (GET_CODE (operands[2]) == CONST_INT
       && INTVAL (operands[2]) >> 16 == 0
       && (offsettable_memref_p (operands[0]) || DATA_REG_P (operands[0]))
