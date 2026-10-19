@@ -668,8 +668,8 @@ m68k_init_costs (bool speed ATTRIBUTE_UNUSED)
 
 #define COST_MULU_L             (COST_TABLE[IDX_MULU_L])
 #define COST_MULU_W             (COST_TABLE[IDX_MULU_W])
-#define COST_DIV_L              (COST_TABLE[IDX_DIV_L])
-#define COST_DIV_W              (COST_TABLE[IDX_DIV_W])
+#define COST_DIV_L              (COST_TABLE[IDX_DIV_L]*4)
+#define COST_DIV_W              (COST_TABLE[IDX_DIV_W]*4)
 #define COST_ADD_L              (COST_TABLE[IDX_ADD_L])
 #define COST_SUB_L              (COST_TABLE[IDX_SUB_L])
 #define COST_MOVE_L             (COST_TABLE[IDX_MOVE_L])
@@ -841,8 +841,9 @@ m68k_68000_10_costs_engine (rtx x, machine_mode mode, int outer_code,
           rtx b = XEXP(x, 1);
           if (REG_P(a)) {
               if (GET_CODE(b) == CONST_INT) {
+            	  int sv = INTVAL(b);
                   *total = (GET_MODE_SIZE(mode) > 2 ? COST_SHIFT_CONST : COST_SHIFT_CONST_W);
-                  *total += COST_TABLE[IDX_LSL_SHIFT_STEP] * INTVAL(b);
+                  *total += COST_TABLE[IDX_LSL_SHIFT_STEP] * sv;
                   return true;
               }
               *total = (GET_MODE_SIZE(mode) > 2 ? COST_SHIFT_CONST : COST_SHIFT_CONST_W) ;
@@ -987,20 +988,38 @@ m68k_68000_10_costs_engine (rtx x, machine_mode mode, int outer_code,
         }
       case MEM:
         {
-          rtx y = XEXP(x, 0);
-          int yc = GET_CODE(y);
+          rtx y = XEXP (x, 0);
+          int yc = GET_CODE (y);
           int idx = IDX_MEM_OTHER;
 
-          if (yc == REG || yc == PRE_INC || yc == POST_INC || yc == POST_DEC || yc == PRE_DEC) idx = IDX_MEM_PLUS_REG_DISP;
-          else if (yc == CONST_INT || yc == SYMBOL_REF || (yc == PLUS && GET_CODE(XEXP(y, 0)) == SYMBOL_REF)) idx = IDX_MEM_OTHER;
-          else if (yc == PLUS && GET_CODE(XEXP(y, 0)) == PLUS) idx = IDX_MEM_PLUS_REG_REG;
-          else idx = IDX_MEM_PLUS_REG_REG;
+          if (yc == REG || yc == PRE_INC || yc == POST_INC || yc == POST_DEC || yc == PRE_DEC)
+            idx = IDX_MEM_PLUS_REG_DISP;
+          else if (yc == CONST_INT || yc == SYMBOL_REF
+                   || (yc == PLUS && GET_CODE (XEXP (y, 0)) == SYMBOL_REF))
+            idx = IDX_MEM_OTHER;
+          else if (yc == PLUS)
+            {
+              rtx a0 = XEXP (y, 0);
+              rtx a1 = XEXP (y, 1);
+              if (REG_P (a0) && CONST_INT_P (a1))
+                {
+                  HOST_WIDE_INT off = INTVAL (a1);
+                  idx = (off >= -32768 && off <= 32767)
+                          ? IDX_MEM_PLUS_REG_DISP     /* (d16,An) - same cost as (An) */
+                          : IDX_MEM_PLUS_REG_REG;     /* out-of-range: needs extra add */
+                }
+              else
+                idx = IDX_MEM_PLUS_REG_REG;       /* (An,Xn) or (plus (plus reg reg) c) */
+            }
+          else
+            idx = IDX_MEM_PLUS_REG_REG;
 
           if (COST_IS_UNDEFINED (idx)) return false;
           *total = COST_TABLE[idx];
-
-          if (mode != QImode && mode != HImode) *total += COST_TABLE[IDX_MEM_LONG_EXTRA];
-          if (opno && yc == PRE_DEC) *total += COST_TABLE[IDX_MEM_PREDEC_EXTRA];
+          if (mode != QImode && mode != HImode)
+            *total += COST_TABLE[IDX_MEM_LONG_EXTRA];
+          if (opno && yc == PRE_DEC)
+            *total += COST_TABLE[IDX_MEM_PREDEC_EXTRA];
           return true;
         }
       default:
