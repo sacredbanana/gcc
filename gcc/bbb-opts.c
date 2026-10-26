@@ -5027,7 +5027,11 @@ opt_elim_dead_assign2 (int blocked_regno)
 
 		  insn_info & jj = (*infos)[index + 1];
 		  // eliminate clr if the next insn makes it obsolete.
-		  if (GET_MODE_SIZE(ii.get_mode()) == 4 && CONST_INT_P (SET_SRC (set)) && jj.get_dst_regno() == ii.get_dst_regno())
+		  // The next insn must only write the low part: if it reads the
+		  // register (or.b #1,d4 after moveq #32,d4), the low part of the
+		  // constant is still used.
+		  if (GET_MODE_SIZE(ii.get_mode()) == 4 && CONST_INT_P (SET_SRC (set)) && jj.get_dst_regno() == ii.get_dst_regno()
+		      && !jj.is_myuse (ii.get_dst_regno ()))
 		    {
 		      unsigned val = INTVAL (SET_SRC (set));
 		      rtx jset = single_set(jj.get_insn());
