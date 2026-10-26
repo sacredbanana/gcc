@@ -2671,6 +2671,19 @@ is_reg_touched_between (unsigned regno, int from, int to)
 }
 
 /*
+ * Like is_reg_touched_between, but for every hard register of REG (a DImode
+ * value lives in two registers) and with TO included when TO_INCLUSIVE.
+ */
+static bool
+is_reg_rtx_touched_between (rtx reg, int from, int to, bool to_inclusive = false)
+{
+  for (unsigned r = REGNO(reg); r < END_REGNO (reg); ++r)
+    if (is_reg_touched_between (r, from, to_inclusive ? to + 1 : to))
+      return true;
+  return false;
+}
+
+/*
  * search backward and find the initial assignment for that regno.
  */
 static unsigned
@@ -3191,11 +3204,14 @@ opt_propagate_moves ()
 		      if (rtx_equal_p (srci, dstj) && rtx_equal_p (srcj, dsti))
 			{
 			  /* Ensure correct usage. */
-			  if (is_reg_touched_between (REGNO(srci), current_label_index, *i) // label ... move src,x
-			  || is_reg_touched_between (REGNO(srci), *i, *j) // move src,x ... move x,src
-			      || is_reg_touched_between (REGNO(srci), *j, index) // move x,src ... jcc
-			      || is_reg_touched_between (REGNO(dsti), current_label_index, *i) // label ... move src,x
-			      || is_reg_touched_between (REGNO(dsti), *j, index) // move x,src ... jcc
+			  /* The jump at INDEX is checked too: a compare-and-branch
+			   * (e.g. the DImode cbranch) reads its operand in the jump
+			   * itself, and src is no longer updated inside the loop. */
+			  if (is_reg_rtx_touched_between (srci, current_label_index, *i) // label ... move src,x
+			      || is_reg_rtx_touched_between (srci, *i, *j) // move src,x ... move x,src
+			      || is_reg_rtx_touched_between (srci, *j, index, true) // move x,src ... jcc
+			      || is_reg_rtx_touched_between (dsti, current_label_index, *i) // label ... move src,x
+			      || is_reg_rtx_touched_between (dsti, *j, index) // move x,src ... jcc
 							 )
 			    {
 			      ++j;
