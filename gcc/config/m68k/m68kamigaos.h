@@ -323,6 +323,7 @@ if (target_flags & (MASK_RESTORE_A4|MASK_ALWAYS_RESTORE_A4)) \
   "%{mcrt=nix13:-isystem %:sdk_root(ndk13-include)} " \
   "%{noixemul:%(cpp_libnix)} " \
   "%{mcrt=nix*:%(cpp_libnix)} " \
+  "%{mcrt=library:%(cpp_libnix)} " \
   "%{mcrt=ixemul:%(cpp_ixemul)} " \
   "%{mcrt=clib2:%(cpp_clib2)}"
 
@@ -405,8 +406,11 @@ if (target_flags & (MASK_RESTORE_A4|MASK_ALWAYS_RESTORE_A4)) \
         "%{fbaserel:nbcrt0.o%s}" \
         "%{!fbaserel:ncrt0.o%s}}}}"
 
+/* Not crt0.o: on this target crt0.o and friends are ixemul's, and newlib
+   installs its startup file in every multilib directory, where a %s search
+   finds it before ixemul's flat ixemul/lib.  */
 #define STARTFILE_NEWLIB_SPEC \
-    "crt0.o%s "
+    "newlib-crt0.o%s "
 
 #define SELF_SPEC \
  "%{noixemul:-B %:sdk_root(libnix/lib/)} " \
@@ -550,14 +554,13 @@ if (target_flags & (MASK_RESTORE_A4|MASK_ALWAYS_RESTORE_A4)) \
     "%{!MM:" \
       "%{!E:" \
         "%{!S:" \
-          "%(linker) -Cvbcc %l %X %{o*} %{A} %{d} %{e*} %{m} " \
+          "%(linker) " LINK_PLUGIN_SPEC "-Cvbcc %l %X %{o*} %{A} %{d} %{e*} %{m} " \
           "%{N} %{n} %{r} %{s} %{t} %{u*} %{x} %{z} %{Z} " \
-          "%{!A:%{!nostdlib:%{!nostartfiles:%S}}} " \
+          "%{!A:%{!nostdlib:%{!r:%{!nostartfiles:%S}}}} " \
           "%{static:} %{L*} %F %o " \
-          "%{!nostdlib:%{!nodefaultlibs:%L}} " \
-          "%{!A:%{!nostdlib:%{!nostartfiles:%E}}} " \
-          "%{!nostdlib:%{!nodefaultlibs:%G}} " \
-          "%{flto} " \
+          "%{!nostdlib:%{!r:%{!nodefaultlibs:%L}}} " \
+          "%{!A:%{!nostdlib:%{!r:%{!nostartfiles:%E}}}} " \
+          "%{!nostdlib:%{!r:%{!nodefaultlibs:%G}}} " \
           "%{T*} }}}}}} "
 #else
 #define LINK_COMMAND_SPEC \
@@ -567,14 +570,13 @@ if (target_flags & (MASK_RESTORE_A4|MASK_ALWAYS_RESTORE_A4)) \
     "%{!MM:" \
       "%{!E:" \
         "%{!S:" \
-          "%(linker) %l %X %{o*} %{A} %{d} %{e*} %{m} " \
+          "%(linker) " LINK_PLUGIN_SPEC "%l %X %{o*} %{A} %{d} %{e*} %{m} " \
           "%{N} %{n} %{r} %{s} %{t} %{u*} %{x} %{z} %{Z} " \
           "%{!A:%{!nostdlib:%{!nostartfiles:%S}}} " \
           "%{static:} %{L*} %F -L%:sdk_root(lib/) -L%:sdk_root(../lib/) %o " \
           "%{!nostdlib:%{!nodefaultlibs:%L}} " \
           "%{!A:%{!nostdlib:%{!nostartfiles:%E}}} " \
           "%{!nostdlib:%{!nodefaultlibs:%G}} " \
-              "%{flto} " \
           "%{T*} }}}}}} "
 #endif
 
