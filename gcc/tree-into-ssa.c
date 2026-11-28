@@ -1043,8 +1043,9 @@ insert_phi_nodes_compare_var_infos (const void *a, const void *b)
   const var_info *defb = *(var_info * const *)b;
   if (DECL_UID (defa->var) < DECL_UID (defb->var))
     return -1;
-  else
+  else if (DECL_UID (defa->var) > DECL_UID (defb->var))
     return 1;
+  return 0;
 }
 
 /* Insert PHI nodes at the dominance frontier of blocks with variable
