@@ -4058,7 +4058,10 @@ eliminate_dom_walker::before_dom_children (basic_block b)
 
       tree lhs = gimple_get_lhs (stmt);
 
-      tree rhs = gimple_assign_rhs1 (stmt);
+      /* Only assignments have a rhs1: for other statements operand 1 is
+	 something else or lies past the end of the statement (a garbage
+	 pointer on 32-bit hosts such as AmigaOS).  */
+      tree rhs = is_gimple_assign (stmt) ? gimple_assign_rhs1 (stmt) : NULL_TREE;
 
       if (lhs && TREE_CODE (lhs) == SSA_NAME
 	  && !gimple_has_volatile_ops (stmt)
