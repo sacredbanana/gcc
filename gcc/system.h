@@ -656,6 +656,12 @@ extern int vsnprintf (char *, size_t, const char *, va_list);
 #define HOST_PTR_PRINTF "%p"
 #endif /* ! HOST_PTR_PRINTF */
 
+/* AmigaOS paths contain colons ("GCC:m68k-amigaos/bin"), so lists of
+   directories such as COMPILER_PATH are separated by semicolons.  */
+#if defined(__amiga__) && !defined(PATH_SEPARATOR)
+#define PATH_SEPARATOR ';'
+#endif
+
 /* By default, colon separates directories in a path.  */
 #ifndef PATH_SEPARATOR
 #define PATH_SEPARATOR ':'
