@@ -1090,6 +1090,13 @@ main (int argc, char **argv)
   /* Extract COMPILER_PATH and PATH into our prefix list.  */
   prefix_from_env ("COMPILER_PATH", &cpath);
 #ifdef __amiga__
+  /* The driver hands COMPILER_PATH over in the environment, which a
+     program started through SystemTagList() does not always inherit:
+     fall back to the tool directory under the GCC: assign.  */
+  if (cpath.plist == NULL)
+    add_prefix (&cpath, "GCC:" TARGET_MACHINE "/bin/");
+#endif
+#ifdef __amiga__
   setenv("PATH", "GCC:bin", 0);
 #endif
   prefix_from_env ("PATH", &path);

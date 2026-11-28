@@ -585,17 +585,33 @@ pex_unix_exec_child (struct pex_obj *obj ATTRIBUTE_UNUSED,
 }
 
 #elif defined(__amiga__)
+#define AMIGA_MAX_CHILDREN 16
+static int amiga_status[AMIGA_MAX_CHILDREN];
+static pid_t amiga_next_pid = 1;
+
 static pid_t
 pex_unix_exec_child (struct pex_obj *obj, int flags, const char *executable,
 		     char * const * argv, char * const * env,
                      int in, int out, int errdes,
 		     int toclose, const char **errmsg, int *err)
 {
+  /* There is no fork(): libnix's execv() runs the program synchronously
+     through SystemTagList() and returns its return code (-1 if it could not
+     be started at all).  Hand out a fake pid and keep the code for
+     pex_unix_wait, so a failing cc1/as/ld makes the driver fail too.  */
   int r = execv(executable, argv);
-//  printf("pex_unix_exec_child %s %p -> %d\n", executable, argv, r);
-  *err = r;
-  *errmsg = 0;
-  return r ? -1 : 0;
+  pid_t pid;
+  if (r == -1)
+    {
+      *err = ENOENT;
+      *errmsg = "execv";
+      return (pid_t) -1;
+    }
+  pid = amiga_next_pid++;
+  if (amiga_next_pid <= 0)
+    amiga_next_pid = 1;
+  amiga_status[pid % AMIGA_MAX_CHILDREN] = r > 255 ? 255 : r;
+  return pid;
 }
 #else
 /* Implementation of pex->exec_child using standard vfork + exec.  */
@@ -749,7 +765,9 @@ pex_unix_wait (struct pex_obj *obj, pid_t pid, int *status,
     kill (pid, SIGTERM);
 
 #ifdef __amiga__
-  *status = *err = 0;
+  /* the child already ran to completion in exec_child */
+  *err = 0;
+  *status = amiga_status[pid % AMIGA_MAX_CHILDREN] << 8;	/* WEXITSTATUS */
   return 0;
 #endif
 

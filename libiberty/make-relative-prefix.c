@@ -324,6 +324,10 @@ make_relative_prefix_1 (const char *progname, const char *bin_prefix,
   // find common path in bin_prefix and prefix
   for (p = bin_prefix, q = prefix; *p && *p == *q; ++p, ++q)
     {}
+  /* only whole components are common: /gcc/lib/gcc/ and /gcc/libexec/gcc/
+     share /gcc/, not /gcc/lib */
+  while (q > prefix && q[-1] != '/')
+    --q, --p;
 
 #if defined(__amiga__)
   p = concat(buf, q, NULL);

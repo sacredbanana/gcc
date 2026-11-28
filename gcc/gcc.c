@@ -2816,6 +2816,10 @@ enum path_prefix_priority
    the complete value of machine_suffix.
    2 means try both machine_suffix and just_machine_suffix.  */
 
+#ifdef __amiga__
+static void normalize (char *);
+#endif
+
 static void
 add_prefix (struct path_prefix *pprefix, const char *prefix,
 	    const char *component, /* enum prefix_priority */ int priority,
@@ -2832,6 +2836,16 @@ add_prefix (struct path_prefix *pprefix, const char *prefix,
   /* Keep track of the longest prefix.  */
 
   prefix = update_path (prefix, component);
+#ifdef __amiga__
+  /* "../" is no parent directory on AmigaDOS ("/" is): resolve the
+     relative tooldir and library paths, e.g.
+     GCC:lib/gcc/m68k-amigaos/6.5.0b/../../../../m68k-amigaos/bin/  */
+  {
+    char *n = xstrdup (prefix);
+    normalize (n);
+    prefix = n;
+  }
+#endif
   len = strlen (prefix);
   if (len > pprefix->max_len)
     pprefix->max_len = len;
@@ -7024,16 +7038,24 @@ is_directory (const char *path1, bool linker)
   char *cp;
   struct stat st;
 
-  /* Ensure the string ends with "/.".  The resulting path will be a
-     directory even if the given path is a symbolic link.  */
   len1 = strlen (path1);
   path = (char *) alloca (3 + len1);
   memcpy (path, path1, len1);
   cp = path + len1;
+#ifdef __amiga__
+  /* AmigaDOS knows no "." entry; stat the directory itself, without the
+     trailing "/" (unless that would leave just "DEV:").  */
+  if (cp > path + 1 && IS_DIR_SEPARATOR (cp[-1]) && cp[-2] != ':')
+    --cp;
+  *cp = '\0';
+#else
+  /* Ensure the string ends with "/.".  The resulting path will be a
+     directory even if the given path is a symbolic link.  */
   if (!IS_DIR_SEPARATOR (cp[-1]))
     *cp++ = DIR_SEPARATOR;
   *cp++ = '.';
   *cp = '\0';
+#endif
 
   /* Exclude directories that the linker is known to search.  */
   if (linker
