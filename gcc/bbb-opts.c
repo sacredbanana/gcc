@@ -4851,7 +4851,8 @@ opt_elim_dead_assign (int blocked_regno)
 		  if (jj.is_myuse(opreg))
 		    {
 		      if (jj.get_dst_regno() == opreg &&
-			  (jj.get_src_op() == ZERO_EXTEND || jj.get_src_op() == SIGN_EXTEND))
+			  (jj.get_src_op() == ZERO_EXTEND || jj.get_src_op() == SIGN_EXTEND) &&
+			  !(*infos)[index + 1].is_use32(opreg))
 			{
 			  delete_and_update(jndex);
 			  ++change_count;
@@ -5058,9 +5059,17 @@ opt_elim_dead_assign2 (int blocked_regno)
 		      if ((jj.get_mode() == QImode && val <= 0xff && (!jj.is_use_hi24(ii.get_dst_regno()) || track->getMask(ii.get_dst_regno()) <= 0xff))
 		      || (jj.get_mode() == HImode && val <= 0xffff && (!jj.is_use32(ii.get_dst_regno()) || track->getMask(ii.get_dst_regno()) <= 0xffff)))
 			{
-//printf("%d: use24=%d, use32=%d mask=%d\n", index, jj.is_use_hi24(ii.get_dst_regno()), jj.is_use32(ii.get_dst_regno()), track->getMask(ii.get_dst_regno()));
-//debug(jj.get_insn());
+#if 0
+			  printf("%d: %s: use24=%d, use32=%d, mask=%08x\n",
+			         index,
+			         reg_names[ii.get_dst_regno()],
+			         !!jj.is_use_hi24(ii.get_dst_regno()),
+			         !!jj.is_use32(ii.get_dst_regno()),
+			         track->getMask(ii.get_dst_regno()));
 
+			  debug(ii.get_insn());
+			  debug(jj.get_insn());
+#endif
 			  log ("(e0) %d: eliminate superfluous clear of %s\n", index, reg_names[ii.get_dst_regno ()]);
 			  delete_and_update (index);
 			  ++change_count;
