@@ -84,6 +84,7 @@ extern enum attr_size m68k_sched_attr_size (rtx_insn *);
 extern enum attr_op_mem m68k_sched_attr_op_mem (rtx_insn *);
 #endif /* HAVE_ATTR_cpu */
 
+extern void m68k_expand_mulsidi3 (rtx, rtx, rtx, bool);
 #endif /* RTX_CODE */
 
 extern bool m68k_regno_mode_ok (int, machine_mode);

@@ -3741,6 +3741,39 @@ int m68k_address_cost(rtx x, machine_mode mode, addr_space_t t ATTRIBUTE_UNUSED,
   return total;
 }
 
+/* Expand a 32x32->64 multiplication on a target without the 64-bit
+   MULU.L/MULS.L, the 68060: gen_umulsidi3_words does the unsigned
+   product with four MULU.W partial products, and a signed product is
+   corrected by subtracting the sign-extension terms.  */
+
+void
+m68k_expand_mulsidi3 (rtx dest, rtx a, rtx b, bool unsignedp)
+{
+  rtx lo = gen_reg_rtx (SImode);
+  rtx hi = gen_reg_rtx (SImode);
+
+  a = force_reg (SImode, a);
+  b = force_reg (SImode, b);
+  emit_insn (gen_umulsidi3_words (lo, hi, a, b));
+
+  if (!unsignedp)
+    {
+      rtx m;
+
+      m = expand_shift (RSHIFT_EXPR, SImode, a, 31, NULL_RTX, 0);
+      m = expand_simple_binop (SImode, AND, m, b, NULL_RTX, 1, OPTAB_DIRECT);
+      hi = expand_simple_binop (SImode, MINUS, hi, m, NULL_RTX, 1,
+				OPTAB_DIRECT);
+      m = expand_shift (RSHIFT_EXPR, SImode, b, 31, NULL_RTX, 0);
+      m = expand_simple_binop (SImode, AND, m, a, NULL_RTX, 1, OPTAB_DIRECT);
+      hi = expand_simple_binop (SImode, MINUS, hi, m, NULL_RTX, 1,
+				OPTAB_DIRECT);
+    }
+
+  emit_move_insn (gen_lowpart (SImode, dest), lo);
+  emit_move_insn (gen_highpart (SImode, dest), hi);
+}
+
 /* Return an instruction to move CONST_INT OPERANDS[1] into data register
    OPERANDS[0].  */
 
