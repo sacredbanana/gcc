@@ -995,8 +995,12 @@ want_inline_function_to_all_callers_p (struct cgraph_node *node, bool cold)
   if (node->call_for_symbol_and_aliases (check_callers, &has_hot_call,
 					 true))
     return false;
-  if (!cold && !has_hot_call)
-    return false;
+  /* The check above already established that inlining the function into all
+     of its callers does not grow the code: the out-of-line copy disappears
+     and the call sites grow by less than it.  Requiring the calls to be hot
+     on top of that only keeps useful inlining away -- a library helper
+     called from a handful of places is never "hot" in this sense, yet
+     inlining it shrinks the code and speeds the callers up.  */
   return true;
 }
 
