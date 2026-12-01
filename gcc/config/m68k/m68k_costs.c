@@ -124,45 +124,50 @@ init_cost_speed_68000 (int t[IDX_COUNT])
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
     set_cost (t, IDX_REG_SRC,                      0);
-    set_cost (t, IDX_REG_DST,                     37);
-    set_cost (t, IDX_MEM_REG,                      6);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,            1);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            16);
-    set_cost (t, IDX_MEM_OTHER,                    0);
-    set_cost (t, IDX_CONST_INT_Q,                  0);
-    set_cost (t, IDX_CONST_INT_W,                 39);
-    set_cost (t, IDX_CONST_INT_L_1,               22);
-    set_cost (t, IDX_CONST_INT_L_2,                2);
-    set_cost (t, IDX_SYMBOL,                      36);
-    set_cost (t, IDX_PLUS_REG_REG,                16);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              8);
-    set_cost (t, IDX_PLUS_REG_CONSTW,             34);
-    set_cost (t, IDX_PLUS_REG_CONSTL,              7);
-    set_cost (t, IDX_PLUS_OTHER,                  18);
-    set_cost (t, IDX_LOGIC_REG_CONST,             40);
-    set_cost (t, IDX_SHIFT_CONST,                  2);
-    set_cost (t, IDX_SHIFT_CONST_W,                8);
-    set_cost (t, IDX_CALL_OTHER,                  25);
-    set_cost (t, IDX_DIV_L,                       10);
-    set_cost (t, IDX_DIV_W,                       38);
-    set_cost (t, IDX_LSL_SHIFT,                    8);
+    set_cost (t, IDX_REG_DST,                     17);
+    set_cost (t, IDX_MEM_REG,                      9);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,           15);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            17);
+    set_cost (t, IDX_MEM_OTHER,                   15);
+    set_cost (t, IDX_CONST_INT_Q,                  4);
+    set_cost (t, IDX_CONST_INT_W,                 24);
+    set_cost (t, IDX_CONST_INT_L_1,               19);
+    set_cost (t, IDX_CONST_INT_L_2,                4);
+    set_cost (t, IDX_SYMBOL,                       6);
+    set_cost (t, IDX_PLUS_REG_REG,                21);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,             22);
+    set_cost (t, IDX_PLUS_REG_CONSTW,             28);
+    set_cost (t, IDX_PLUS_REG_CONSTL,              2);
+    set_cost (t, IDX_PLUS_OTHER,                   5);
+    set_cost (t, IDX_LOGIC_REG_CONST,             27);
+    set_cost (t, IDX_SHIFT_CONST,                  3);
+    set_cost (t, IDX_SHIFT_CONST_W,                6);
+    set_cost (t, IDX_BRANCH,                       5);
+    set_cost (t, IDX_SET_REG_REG,                 35);
+    set_cost (t, IDX_CALL_OTHER,                   3);
+    set_cost (t, IDX_DIV_L,                       14);
+    set_cost (t, IDX_DIV_W,                        3);
+    set_cost (t, IDX_ADD_L,                       13);
+    set_cost (t, IDX_SUB_L,                        2);
+    set_cost (t, IDX_MOVEQ,                       18);
+    set_cost (t, IDX_LSL_SHIFT,                    9);
     set_cost (t, IDX_LSL_SHIFT_STEP,               1);
-    set_cost (t, IDX_MEM_LONG_EXTRA,               0);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,            11);
-    set_cost (t, IDX_CLR_LONG_PENALTY,            26);
-    set_cost (t, IDX_CLR_WORD_PENALTY,            10);
-    set_cost (t, IDX_PLUS_LEA_OFFSET,             14);
-    set_cost (t, IDX_PLUS_LONG_EXTRA,              1);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,             1);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,            17);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,            12);
-    set_cost (t, IDX_MULT_68000_BASE,              1);
-    set_cost (t, IDX_MULT_68000_BITS,             28);
-    set_cost (t, IDX_MULT_68000_TRANS,             9);
-    set_cost (t, IDX_MULT_68000_WORD_BASE,        34);
-    set_cost (t, IDX_MULT_68000_LONG_MUL,         40);
-    set_cost (t, IDX_MULT_68000_WORD_MUL,         34);
-    set_cost (t, IDX_EXTEND_EXTRA,                10);
+    set_cost (t, IDX_MEM_LONG_EXTRA,               2);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,             3);
+    set_cost (t, IDX_CLR_LONG_PENALTY,            11);
+    set_cost (t, IDX_CLR_WORD_PENALTY,            11);
+    set_cost (t, IDX_PLUS_LEA_OFFSET,             25);
+    set_cost (t, IDX_PLUS_LONG_EXTRA,              0);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,             7);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,            18);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,             3);
+    set_cost (t, IDX_MULT_68000_BASE,             15);
+    set_cost (t, IDX_MULT_68000_BITS,             11);
+    set_cost (t, IDX_MULT_68000_TRANS,             6);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,        29);
+    set_cost (t, IDX_MULT_68000_LONG_MUL,         39);
+    set_cost (t, IDX_MULT_68000_WORD_MUL,         33);
+    set_cost (t, IDX_EXTEND_EXTRA,                 8);
 }
 
 /* ============================================
@@ -177,46 +182,51 @@ init_cost_size_68000 (int t[IDX_COUNT])
 {
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
-    set_cost (t, IDX_REG_SRC,                      0);
-    set_cost (t, IDX_REG_DST,                     37);
-    set_cost (t, IDX_MEM_REG,                      6);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,            1);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            16);
-    set_cost (t, IDX_MEM_OTHER,                    0);
+    set_cost (t, IDX_REG_SRC,                     11);
+    set_cost (t, IDX_REG_DST,                     23);
+    set_cost (t, IDX_MEM_REG,                      2);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,           18);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            15);
+    set_cost (t, IDX_MEM_OTHER,                    1);
     set_cost (t, IDX_CONST_INT_Q,                  0);
-    set_cost (t, IDX_CONST_INT_W,                 39);
-    set_cost (t, IDX_CONST_INT_L_1,               22);
-    set_cost (t, IDX_CONST_INT_L_2,                2);
-    set_cost (t, IDX_SYMBOL,                      36);
-    set_cost (t, IDX_PLUS_REG_REG,                16);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              8);
-    set_cost (t, IDX_PLUS_REG_CONSTW,             34);
-    set_cost (t, IDX_PLUS_REG_CONSTL,              7);
-    set_cost (t, IDX_PLUS_OTHER,                  18);
-    set_cost (t, IDX_LOGIC_REG_CONST,             40);
-    set_cost (t, IDX_SHIFT_CONST,                  0);  /* zeroed for -Os */
-    set_cost (t, IDX_SHIFT_CONST_W,                0);  /* zeroed for -Os */
-    set_cost (t, IDX_CALL_OTHER,                  25);
-    set_cost (t, IDX_DIV_L,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_DIV_W,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT,                    0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT_STEP,               0);  /* zeroed for -Os */
-    set_cost (t, IDX_MEM_LONG_EXTRA,               0);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,            11);
-    set_cost (t, IDX_CLR_LONG_PENALTY,            26);
-    set_cost (t, IDX_CLR_WORD_PENALTY,            10);
-    set_cost (t, IDX_PLUS_LEA_OFFSET,             14);
+    set_cost (t, IDX_CONST_INT_W,                 33);
+    set_cost (t, IDX_CONST_INT_L_1,               35);
+    set_cost (t, IDX_CONST_INT_L_2,                3);
+    set_cost (t, IDX_SYMBOL,                      38);
+    set_cost (t, IDX_PLUS_REG_REG,                29);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,             20);
+    set_cost (t, IDX_PLUS_REG_CONSTW,             36);
+    set_cost (t, IDX_PLUS_REG_CONSTL,             14);
+    set_cost (t, IDX_PLUS_OTHER,                  38);
+    set_cost (t, IDX_LOGIC_REG_CONST,             38);
+    set_cost (t, IDX_SHIFT_CONST,                  6);
+    set_cost (t, IDX_SHIFT_CONST_W,                3);
+    set_cost (t, IDX_BRANCH,                      12);
+    set_cost (t, IDX_SET_REG_REG,                 19);
+    set_cost (t, IDX_CALL_OTHER,                  39);
+    set_cost (t, IDX_DIV_L,                        8);
+    set_cost (t, IDX_DIV_W,                       38);
+    set_cost (t, IDX_ADD_L,                       14);
+    set_cost (t, IDX_SUB_L,                       15);
+    set_cost (t, IDX_MOVEQ,                        1);
+    set_cost (t, IDX_LSL_SHIFT,                    1);
+    set_cost (t, IDX_LSL_SHIFT_STEP,               1);
+    set_cost (t, IDX_MEM_LONG_EXTRA,               1);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,            19);
+    set_cost (t, IDX_CLR_LONG_PENALTY,            24);
+    set_cost (t, IDX_CLR_WORD_PENALTY,            24);
+    set_cost (t, IDX_PLUS_LEA_OFFSET,             10);
     set_cost (t, IDX_PLUS_LONG_EXTRA,              1);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,             1);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,            17);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,            12);
-    set_cost (t, IDX_MULT_68000_BASE,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_BITS,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_TRANS,             0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_BASE,         0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_LONG_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_EXTEND_EXTRA,                10);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,            17);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,            13);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,            27);
+    set_cost (t, IDX_MULT_68000_BASE,              6);
+    set_cost (t, IDX_MULT_68000_BITS,             26);
+    set_cost (t, IDX_MULT_68000_TRANS,             6);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,        40);
+    set_cost (t, IDX_MULT_68000_LONG_MUL,         38);
+    set_cost (t, IDX_MULT_68000_WORD_MUL,         29);
+    set_cost (t, IDX_EXTEND_EXTRA,                 6);
 }
 
 /* ============================================
@@ -333,46 +343,51 @@ init_cost_speed_68030 (int t[IDX_COUNT])
 {
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
-    set_cost (t, IDX_REG_SRC,                      9);
-    set_cost (t, IDX_REG_DST,                      1);
-    set_cost (t, IDX_MEM_REG,                      7);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,           19);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            34);
-    set_cost (t, IDX_MEM_OTHER,                    0);
-    set_cost (t, IDX_CONST_INT_Q,                  6);
-    set_cost (t, IDX_CONST_INT_W,                  9);
-    set_cost (t, IDX_CONST_INT_L_1,               12);
-    set_cost (t, IDX_CONST_INT_L_2,               10);
-    set_cost (t, IDX_SYMBOL,                      17);
-    set_cost (t, IDX_PLUS_REG_REG,                13);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              6);
-    set_cost (t, IDX_PLUS_REG_CONSTW,             40);
-    set_cost (t, IDX_PLUS_REG_CONSTL,             25);
-    set_cost (t, IDX_PLUS_OTHER,                  31);
-    set_cost (t, IDX_LOGIC_REG_CONST,             16);
-    set_cost (t, IDX_SHIFT_CONST,                  3);
-    set_cost (t, IDX_SHIFT_CONST_W,               12);
-    set_cost (t, IDX_CALL_OTHER,                  14);
+    set_cost (t, IDX_REG_SRC,                     12);
+    set_cost (t, IDX_REG_DST,                      3);
+    set_cost (t, IDX_MEM_REG,                     19);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,           16);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            21);
+    set_cost (t, IDX_MEM_OTHER,                    1);
+    set_cost (t, IDX_CONST_INT_Q,                  7);
+    set_cost (t, IDX_CONST_INT_W,                 40);
+    set_cost (t, IDX_CONST_INT_L_1,                8);
+    set_cost (t, IDX_CONST_INT_L_2,               18);
+    set_cost (t, IDX_SYMBOL,                      12);
+    set_cost (t, IDX_PLUS_REG_REG,                12);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,              3);
+    set_cost (t, IDX_PLUS_REG_CONSTW,             37);
+    set_cost (t, IDX_PLUS_REG_CONSTL,             31);
+    set_cost (t, IDX_PLUS_OTHER,                  18);
+    set_cost (t, IDX_LOGIC_REG_CONST,             27);
+    set_cost (t, IDX_SHIFT_CONST,                  2);
+    set_cost (t, IDX_SHIFT_CONST_W,               15);
+    set_cost (t, IDX_BRANCH,                       3);
+    set_cost (t, IDX_SET_REG_REG,                  5);
+    set_cost (t, IDX_CALL_OTHER,                  21);
     set_cost (t, IDX_DIV_L,                       40);
-    set_cost (t, IDX_DIV_W,                       15);
-    set_cost (t, IDX_LSL_SHIFT,                    5);
+    set_cost (t, IDX_DIV_W,                       13);
+    set_cost (t, IDX_ADD_L,                        2);
+    set_cost (t, IDX_SUB_L,                       18);
+    set_cost (t, IDX_MOVEQ,                        4);
+    set_cost (t, IDX_LSL_SHIFT,                   13);
     set_cost (t, IDX_LSL_SHIFT_STEP,               1);
-    set_cost (t, IDX_MEM_LONG_EXTRA,              19);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,             4);
-    set_cost (t, IDX_CLR_LONG_PENALTY,            40);
-    set_cost (t, IDX_CLR_WORD_PENALTY,            14);
-    set_cost (t, IDX_PLUS_LEA_OFFSET,             15);
-    set_cost (t, IDX_PLUS_LONG_EXTRA,              4);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,             2);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,            17);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,            21);
-    set_cost (t, IDX_MULT_68000_BASE,             22);
-    set_cost (t, IDX_MULT_68000_BITS,             29);
-    set_cost (t, IDX_MULT_68000_TRANS,            26);
-    set_cost (t, IDX_MULT_68000_WORD_BASE,        22);
-    set_cost (t, IDX_MULT_68000_LONG_MUL,         38);
-    set_cost (t, IDX_MULT_68000_WORD_MUL,         40);
-    set_cost (t, IDX_EXTEND_EXTRA,                 7);
+    set_cost (t, IDX_MEM_LONG_EXTRA,              38);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,             1);
+    set_cost (t, IDX_CLR_LONG_PENALTY,            31);
+    set_cost (t, IDX_CLR_WORD_PENALTY,            16);
+    set_cost (t, IDX_PLUS_LEA_OFFSET,             19);
+    set_cost (t, IDX_PLUS_LONG_EXTRA,              2);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,            11);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,            13);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,             8);
+    set_cost (t, IDX_MULT_68000_BASE,              3);
+    set_cost (t, IDX_MULT_68000_BITS,             39);
+    set_cost (t, IDX_MULT_68000_TRANS,            25);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,        30);
+    set_cost (t, IDX_MULT_68000_LONG_MUL,         34);
+    set_cost (t, IDX_MULT_68000_WORD_MUL,         32);
+    set_cost (t, IDX_EXTEND_EXTRA,                10);
 }
 
 /* ============================================
@@ -387,46 +402,51 @@ init_cost_size_68030 (int t[IDX_COUNT])
 {
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
-    set_cost (t, IDX_REG_SRC,                      9);
-    set_cost (t, IDX_REG_DST,                      1);
-    set_cost (t, IDX_MEM_REG,                      7);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,           19);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            34);
-    set_cost (t, IDX_MEM_OTHER,                    0);
-    set_cost (t, IDX_CONST_INT_Q,                  6);
-    set_cost (t, IDX_CONST_INT_W,                  9);
-    set_cost (t, IDX_CONST_INT_L_1,               12);
-    set_cost (t, IDX_CONST_INT_L_2,               10);
-    set_cost (t, IDX_SYMBOL,                      17);
-    set_cost (t, IDX_PLUS_REG_REG,                13);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              6);
-    set_cost (t, IDX_PLUS_REG_CONSTW,             40);
-    set_cost (t, IDX_PLUS_REG_CONSTL,             25);
-    set_cost (t, IDX_PLUS_OTHER,                  31);
-    set_cost (t, IDX_LOGIC_REG_CONST,             16);
-    set_cost (t, IDX_SHIFT_CONST,                  0);  /* zeroed for -Os */
-    set_cost (t, IDX_SHIFT_CONST_W,                0);  /* zeroed for -Os */
-    set_cost (t, IDX_CALL_OTHER,                  14);
-    set_cost (t, IDX_DIV_L,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_DIV_W,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT,                    0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT_STEP,               0);  /* zeroed for -Os */
-    set_cost (t, IDX_MEM_LONG_EXTRA,              19);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,             4);
+    set_cost (t, IDX_REG_SRC,                     34);
+    set_cost (t, IDX_REG_DST,                     10);
+    set_cost (t, IDX_MEM_REG,                      2);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,           26);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            28);
+    set_cost (t, IDX_MEM_OTHER,                   14);
+    set_cost (t, IDX_CONST_INT_Q,                  0);
+    set_cost (t, IDX_CONST_INT_W,                 21);
+    set_cost (t, IDX_CONST_INT_L_1,               15);
+    set_cost (t, IDX_CONST_INT_L_2,               23);
+    set_cost (t, IDX_SYMBOL,                       5);
+    set_cost (t, IDX_PLUS_REG_REG,                40);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,             40);
+    set_cost (t, IDX_PLUS_REG_CONSTW,             30);
+    set_cost (t, IDX_PLUS_REG_CONSTL,             23);
+    set_cost (t, IDX_PLUS_OTHER,                  39);
+    set_cost (t, IDX_LOGIC_REG_CONST,              1);
+    set_cost (t, IDX_SHIFT_CONST,                  2);
+    set_cost (t, IDX_SHIFT_CONST_W,               16);
+    set_cost (t, IDX_BRANCH,                       4);
+    set_cost (t, IDX_SET_REG_REG,                  1);
+    set_cost (t, IDX_CALL_OTHER,                  10);
+    set_cost (t, IDX_DIV_L,                       25);
+    set_cost (t, IDX_DIV_W,                       29);
+    set_cost (t, IDX_ADD_L,                       12);
+    set_cost (t, IDX_SUB_L,                        8);
+    set_cost (t, IDX_MOVEQ,                        4);
+    set_cost (t, IDX_LSL_SHIFT,                    6);
+    set_cost (t, IDX_LSL_SHIFT_STEP,               2);
+    set_cost (t, IDX_MEM_LONG_EXTRA,              11);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,            11);
     set_cost (t, IDX_CLR_LONG_PENALTY,            40);
-    set_cost (t, IDX_CLR_WORD_PENALTY,            14);
-    set_cost (t, IDX_PLUS_LEA_OFFSET,             15);
-    set_cost (t, IDX_PLUS_LONG_EXTRA,              4);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,             2);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,            17);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,            21);
-    set_cost (t, IDX_MULT_68000_BASE,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_BITS,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_TRANS,             0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_BASE,         0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_LONG_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_EXTEND_EXTRA,                 7);
+    set_cost (t, IDX_CLR_WORD_PENALTY,            30);
+    set_cost (t, IDX_PLUS_LEA_OFFSET,             37);
+    set_cost (t, IDX_PLUS_LONG_EXTRA,              7);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,             8);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,            37);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,            15);
+    set_cost (t, IDX_MULT_68000_BASE,              9);
+    set_cost (t, IDX_MULT_68000_BITS,             40);
+    set_cost (t, IDX_MULT_68000_TRANS,            17);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,         5);
+    set_cost (t, IDX_MULT_68000_LONG_MUL,         40);
+    set_cost (t, IDX_MULT_68000_WORD_MUL,         39);
+    set_cost (t, IDX_EXTEND_EXTRA,                19);
 }
 
 /* ============================================
@@ -438,46 +458,51 @@ init_cost_speed_68040 (int t[IDX_COUNT])
 {
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
-    set_cost (t, IDX_REG_SRC,                      2);
-    set_cost (t, IDX_REG_DST,                      1);
-    set_cost (t, IDX_MEM_REG,                      9);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,            1);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            21);
-    set_cost (t, IDX_MEM_OTHER,                   22);
-    set_cost (t, IDX_CONST_INT_Q,                  0);
-    set_cost (t, IDX_CONST_INT_W,                 25);
-    set_cost (t, IDX_CONST_INT_L_1,               12);
+    set_cost (t, IDX_REG_SRC,                     11);
+    set_cost (t, IDX_REG_DST,                      2);
+    set_cost (t, IDX_MEM_REG,                     18);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,           22);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            26);
+    set_cost (t, IDX_MEM_OTHER,                   15);
+    set_cost (t, IDX_CONST_INT_Q,                  4);
+    set_cost (t, IDX_CONST_INT_W,                 32);
+    set_cost (t, IDX_CONST_INT_L_1,               30);
     set_cost (t, IDX_CONST_INT_L_2,               38);
     set_cost (t, IDX_SYMBOL,                       4);
-    set_cost (t, IDX_PLUS_REG_REG,                 9);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              7);
-    set_cost (t, IDX_PLUS_REG_CONSTW,             17);
-    set_cost (t, IDX_PLUS_REG_CONSTL,              7);
+    set_cost (t, IDX_PLUS_REG_REG,                12);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,             11);
+    set_cost (t, IDX_PLUS_REG_CONSTW,             22);
+    set_cost (t, IDX_PLUS_REG_CONSTL,              3);
     set_cost (t, IDX_PLUS_OTHER,                   9);
-    set_cost (t, IDX_LOGIC_REG_CONST,              4);
-    set_cost (t, IDX_SHIFT_CONST,                  9);
-    set_cost (t, IDX_SHIFT_CONST_W,               24);
-    set_cost (t, IDX_CALL_OTHER,                  36);
-    set_cost (t, IDX_DIV_L,                       17);
-    set_cost (t, IDX_DIV_W,                        7);
-    set_cost (t, IDX_LSL_SHIFT,                   13);
+    set_cost (t, IDX_LOGIC_REG_CONST,             21);
+    set_cost (t, IDX_SHIFT_CONST,                  0);
+    set_cost (t, IDX_SHIFT_CONST_W,               28);
+    set_cost (t, IDX_BRANCH,                       3);
+    set_cost (t, IDX_SET_REG_REG,                  0);
+    set_cost (t, IDX_CALL_OTHER,                  40);
+    set_cost (t, IDX_DIV_L,                       23);
+    set_cost (t, IDX_DIV_W,                       10);
+    set_cost (t, IDX_ADD_L,                        5);
+    set_cost (t, IDX_SUB_L,                        0);
+    set_cost (t, IDX_MOVEQ,                       11);
+    set_cost (t, IDX_LSL_SHIFT,                   22);
     set_cost (t, IDX_LSL_SHIFT_STEP,               2);
-    set_cost (t, IDX_MEM_LONG_EXTRA,               6);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,            15);
-    set_cost (t, IDX_CLR_LONG_PENALTY,            23);
-    set_cost (t, IDX_CLR_WORD_PENALTY,             4);
+    set_cost (t, IDX_MEM_LONG_EXTRA,               8);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,             8);
+    set_cost (t, IDX_CLR_LONG_PENALTY,            18);
+    set_cost (t, IDX_CLR_WORD_PENALTY,             6);
     set_cost (t, IDX_PLUS_LEA_OFFSET,              8);
-    set_cost (t, IDX_PLUS_LONG_EXTRA,              2);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,            13);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,             3);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,             9);
-    set_cost (t, IDX_MULT_68000_BASE,             24);
-    set_cost (t, IDX_MULT_68000_BITS,             11);
-    set_cost (t, IDX_MULT_68000_TRANS,             1);
-    set_cost (t, IDX_MULT_68000_WORD_BASE,        24);
+    set_cost (t, IDX_PLUS_LONG_EXTRA,              1);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,            18);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,             5);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,            18);
+    set_cost (t, IDX_MULT_68000_BASE,             30);
+    set_cost (t, IDX_MULT_68000_BITS,              6);
+    set_cost (t, IDX_MULT_68000_TRANS,             2);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,        18);
     set_cost (t, IDX_MULT_68000_LONG_MUL,         40);
     set_cost (t, IDX_MULT_68000_WORD_MUL,         40);
-    set_cost (t, IDX_EXTEND_EXTRA,                38);
+    set_cost (t, IDX_EXTEND_EXTRA,                 5);
 }
 
 /* ============================================
@@ -492,46 +517,51 @@ init_cost_size_68040 (int t[IDX_COUNT])
 {
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
-    set_cost (t, IDX_REG_SRC,                      2);
-    set_cost (t, IDX_REG_DST,                      1);
-    set_cost (t, IDX_MEM_REG,                      9);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,            1);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            21);
-    set_cost (t, IDX_MEM_OTHER,                   22);
+    set_cost (t, IDX_REG_SRC,                     36);
+    set_cost (t, IDX_REG_DST,                     11);
+    set_cost (t, IDX_MEM_REG,                      3);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,           24);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            27);
+    set_cost (t, IDX_MEM_OTHER,                    0);
     set_cost (t, IDX_CONST_INT_Q,                  0);
-    set_cost (t, IDX_CONST_INT_W,                 25);
-    set_cost (t, IDX_CONST_INT_L_1,               12);
-    set_cost (t, IDX_CONST_INT_L_2,               38);
-    set_cost (t, IDX_SYMBOL,                       4);
-    set_cost (t, IDX_PLUS_REG_REG,                 9);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              7);
-    set_cost (t, IDX_PLUS_REG_CONSTW,             17);
-    set_cost (t, IDX_PLUS_REG_CONSTL,              7);
-    set_cost (t, IDX_PLUS_OTHER,                   9);
-    set_cost (t, IDX_LOGIC_REG_CONST,              4);
-    set_cost (t, IDX_SHIFT_CONST,                  0);  /* zeroed for -Os */
-    set_cost (t, IDX_SHIFT_CONST_W,                0);  /* zeroed for -Os */
-    set_cost (t, IDX_CALL_OTHER,                  36);
-    set_cost (t, IDX_DIV_L,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_DIV_W,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT,                    0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT_STEP,               0);  /* zeroed for -Os */
-    set_cost (t, IDX_MEM_LONG_EXTRA,               6);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,            15);
-    set_cost (t, IDX_CLR_LONG_PENALTY,            23);
-    set_cost (t, IDX_CLR_WORD_PENALTY,             4);
-    set_cost (t, IDX_PLUS_LEA_OFFSET,              8);
-    set_cost (t, IDX_PLUS_LONG_EXTRA,              2);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,            13);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,             3);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,             9);
-    set_cost (t, IDX_MULT_68000_BASE,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_BITS,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_TRANS,             0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_BASE,         0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_LONG_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_EXTEND_EXTRA,                38);
+    set_cost (t, IDX_CONST_INT_W,                 24);
+    set_cost (t, IDX_CONST_INT_L_1,                6);
+    set_cost (t, IDX_CONST_INT_L_2,               32);
+    set_cost (t, IDX_SYMBOL,                       9);
+    set_cost (t, IDX_PLUS_REG_REG,                40);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,              3);
+    set_cost (t, IDX_PLUS_REG_CONSTW,             14);
+    set_cost (t, IDX_PLUS_REG_CONSTL,             13);
+    set_cost (t, IDX_PLUS_OTHER,                  37);
+    set_cost (t, IDX_LOGIC_REG_CONST,             13);
+    set_cost (t, IDX_SHIFT_CONST,                  4);
+    set_cost (t, IDX_SHIFT_CONST_W,                8);
+    set_cost (t, IDX_BRANCH,                       6);
+    set_cost (t, IDX_SET_REG_REG,                 11);
+    set_cost (t, IDX_CALL_OTHER,                  31);
+    set_cost (t, IDX_DIV_L,                        3);
+    set_cost (t, IDX_DIV_W,                       20);
+    set_cost (t, IDX_ADD_L,                       33);
+    set_cost (t, IDX_SUB_L,                       17);
+    set_cost (t, IDX_MOVEQ,                        2);
+    set_cost (t, IDX_LSL_SHIFT,                   17);
+    set_cost (t, IDX_LSL_SHIFT_STEP,               2);
+    set_cost (t, IDX_MEM_LONG_EXTRA,               2);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,             3);
+    set_cost (t, IDX_CLR_LONG_PENALTY,            15);
+    set_cost (t, IDX_CLR_WORD_PENALTY,             2);
+    set_cost (t, IDX_PLUS_LEA_OFFSET,             17);
+    set_cost (t, IDX_PLUS_LONG_EXTRA,              0);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,            26);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,            14);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,            12);
+    set_cost (t, IDX_MULT_68000_BASE,             33);
+    set_cost (t, IDX_MULT_68000_BITS,              2);
+    set_cost (t, IDX_MULT_68000_TRANS,            12);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,        33);
+    set_cost (t, IDX_MULT_68000_LONG_MUL,         39);
+    set_cost (t, IDX_MULT_68000_WORD_MUL,         40);
+    set_cost (t, IDX_EXTEND_EXTRA,                 7);
 }
 
 /* ============================================
@@ -544,45 +574,50 @@ init_cost_speed_68060 (int t[IDX_COUNT])
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
     set_cost (t, IDX_REG_SRC,                     19);
-    set_cost (t, IDX_REG_DST,                     20);
-    set_cost (t, IDX_MEM_REG,                     21);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,            5);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            30);
+    set_cost (t, IDX_REG_DST,                      3);
+    set_cost (t, IDX_MEM_REG,                      9);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,            9);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            14);
     set_cost (t, IDX_MEM_OTHER,                    0);
     set_cost (t, IDX_CONST_INT_Q,                  3);
-    set_cost (t, IDX_CONST_INT_W,                  4);
-    set_cost (t, IDX_CONST_INT_L_1,                0);
-    set_cost (t, IDX_CONST_INT_L_2,               33);
-    set_cost (t, IDX_SYMBOL,                       5);
-    set_cost (t, IDX_PLUS_REG_REG,                23);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              4);
-    set_cost (t, IDX_PLUS_REG_CONSTW,              7);
-    set_cost (t, IDX_PLUS_REG_CONSTL,             12);
-    set_cost (t, IDX_PLUS_OTHER,                  17);
-    set_cost (t, IDX_LOGIC_REG_CONST,              5);
-    set_cost (t, IDX_SHIFT_CONST,                 12);
-    set_cost (t, IDX_SHIFT_CONST_W,               25);
-    set_cost (t, IDX_CALL_OTHER,                  37);
-    set_cost (t, IDX_DIV_L,                       18);
-    set_cost (t, IDX_DIV_W,                       16);
-    set_cost (t, IDX_LSL_SHIFT,                   13);
-    set_cost (t, IDX_LSL_SHIFT_STEP,               5);
-    set_cost (t, IDX_MEM_LONG_EXTRA,               0);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,            20);
-    set_cost (t, IDX_CLR_LONG_PENALTY,             1);
-    set_cost (t, IDX_CLR_WORD_PENALTY,            15);
-    set_cost (t, IDX_PLUS_LEA_OFFSET,              7);
-    set_cost (t, IDX_PLUS_LONG_EXTRA,              4);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,            15);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,            28);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,            32);
-    set_cost (t, IDX_MULT_68000_BASE,             30);
-    set_cost (t, IDX_MULT_68000_BITS,             40);
-    set_cost (t, IDX_MULT_68000_TRANS,            20);
-    set_cost (t, IDX_MULT_68000_WORD_BASE,         5);
+    set_cost (t, IDX_CONST_INT_W,                 11);
+    set_cost (t, IDX_CONST_INT_L_1,                9);
+    set_cost (t, IDX_CONST_INT_L_2,               20);
+    set_cost (t, IDX_SYMBOL,                      26);
+    set_cost (t, IDX_PLUS_REG_REG,                16);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,              1);
+    set_cost (t, IDX_PLUS_REG_CONSTW,              1);
+    set_cost (t, IDX_PLUS_REG_CONSTL,             20);
+    set_cost (t, IDX_PLUS_OTHER,                  23);
+    set_cost (t, IDX_LOGIC_REG_CONST,              7);
+    set_cost (t, IDX_SHIFT_CONST,                  5);
+    set_cost (t, IDX_SHIFT_CONST_W,               23);
+    set_cost (t, IDX_BRANCH,                      13);
+    set_cost (t, IDX_SET_REG_REG,                  5);
+    set_cost (t, IDX_CALL_OTHER,                  40);
+    set_cost (t, IDX_DIV_L,                       28);
+    set_cost (t, IDX_DIV_W,                        5);
+    set_cost (t, IDX_ADD_L,                       14);
+    set_cost (t, IDX_SUB_L,                       29);
+    set_cost (t, IDX_MOVEQ,                        2);
+    set_cost (t, IDX_LSL_SHIFT,                   15);
+    set_cost (t, IDX_LSL_SHIFT_STEP,               2);
+    set_cost (t, IDX_MEM_LONG_EXTRA,               2);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,            35);
+    set_cost (t, IDX_CLR_LONG_PENALTY,             8);
+    set_cost (t, IDX_CLR_WORD_PENALTY,            40);
+    set_cost (t, IDX_PLUS_LEA_OFFSET,             29);
+    set_cost (t, IDX_PLUS_LONG_EXTRA,              1);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,             8);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,            22);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,            26);
+    set_cost (t, IDX_MULT_68000_BASE,             40);
+    set_cost (t, IDX_MULT_68000_BITS,             33);
+    set_cost (t, IDX_MULT_68000_TRANS,            17);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,         2);
     set_cost (t, IDX_MULT_68000_LONG_MUL,         39);
-    set_cost (t, IDX_MULT_68000_WORD_MUL,         32);
-    set_cost (t, IDX_EXTEND_EXTRA,                40);
+    set_cost (t, IDX_MULT_68000_WORD_MUL,         39);
+    set_cost (t, IDX_EXTEND_EXTRA,                16);
 }
 
 /* ============================================
@@ -597,46 +632,51 @@ init_cost_size_68060 (int t[IDX_COUNT])
 {
     for (int i = 0; i < IDX_COUNT; ++i) t[i] = 0;
 
-    set_cost (t, IDX_REG_SRC,                     19);
-    set_cost (t, IDX_REG_DST,                     20);
-    set_cost (t, IDX_MEM_REG,                     21);
-    set_cost (t, IDX_MEM_PLUS_REG_DISP,            5);
-    set_cost (t, IDX_MEM_PLUS_REG_REG,            30);
-    set_cost (t, IDX_MEM_OTHER,                    0);
-    set_cost (t, IDX_CONST_INT_Q,                  3);
-    set_cost (t, IDX_CONST_INT_W,                  4);
-    set_cost (t, IDX_CONST_INT_L_1,                0);
+    set_cost (t, IDX_REG_SRC,                     31);
+    set_cost (t, IDX_REG_DST,                      5);
+    set_cost (t, IDX_MEM_REG,                     23);
+    set_cost (t, IDX_MEM_PLUS_REG_DISP,           32);
+    set_cost (t, IDX_MEM_PLUS_REG_REG,            38);
+    set_cost (t, IDX_MEM_OTHER,                    1);
+    set_cost (t, IDX_CONST_INT_Q,                  0);
+    set_cost (t, IDX_CONST_INT_W,                 40);
+    set_cost (t, IDX_CONST_INT_L_1,                7);
     set_cost (t, IDX_CONST_INT_L_2,               33);
-    set_cost (t, IDX_SYMBOL,                       5);
-    set_cost (t, IDX_PLUS_REG_REG,                23);
-    set_cost (t, IDX_PLUS_REG_CONSTQ,              4);
-    set_cost (t, IDX_PLUS_REG_CONSTW,              7);
-    set_cost (t, IDX_PLUS_REG_CONSTL,             12);
-    set_cost (t, IDX_PLUS_OTHER,                  17);
-    set_cost (t, IDX_LOGIC_REG_CONST,              5);
-    set_cost (t, IDX_SHIFT_CONST,                  0);  /* zeroed for -Os */
-    set_cost (t, IDX_SHIFT_CONST_W,                0);  /* zeroed for -Os */
-    set_cost (t, IDX_CALL_OTHER,                  37);
-    set_cost (t, IDX_DIV_L,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_DIV_W,                        0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT,                    0);  /* zeroed for -Os */
-    set_cost (t, IDX_LSL_SHIFT_STEP,               0);  /* zeroed for -Os */
-    set_cost (t, IDX_MEM_LONG_EXTRA,               0);
-    set_cost (t, IDX_MEM_PREDEC_EXTRA,            20);
-    set_cost (t, IDX_CLR_LONG_PENALTY,             1);
-    set_cost (t, IDX_CLR_WORD_PENALTY,            15);
-    set_cost (t, IDX_PLUS_LEA_OFFSET,              7);
-    set_cost (t, IDX_PLUS_LONG_EXTRA,              4);
-    set_cost (t, IDX_PLUS_SHORT_EXTRA,            15);
-    set_cost (t, IDX_LOGIC_LONG_EXTRA,            28);
-    set_cost (t, IDX_LOGIC_WORD_EXTRA,            32);
-    set_cost (t, IDX_MULT_68000_BASE,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_BITS,              0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_TRANS,             0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_BASE,         0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_LONG_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_MULT_68000_WORD_MUL,          0);  /* zeroed for -Os */
-    set_cost (t, IDX_EXTEND_EXTRA,                40);
+    set_cost (t, IDX_SYMBOL,                       1);
+    set_cost (t, IDX_PLUS_REG_REG,                40);
+    set_cost (t, IDX_PLUS_REG_CONSTQ,             39);
+    set_cost (t, IDX_PLUS_REG_CONSTW,             15);
+    set_cost (t, IDX_PLUS_REG_CONSTL,             14);
+    set_cost (t, IDX_PLUS_OTHER,                  39);
+    set_cost (t, IDX_LOGIC_REG_CONST,             27);
+    set_cost (t, IDX_SHIFT_CONST,                  7);
+    set_cost (t, IDX_SHIFT_CONST_W,               16);
+    set_cost (t, IDX_BRANCH,                      11);
+    set_cost (t, IDX_SET_REG_REG,                  5);
+    set_cost (t, IDX_CALL_OTHER,                  40);
+    set_cost (t, IDX_DIV_L,                       22);
+    set_cost (t, IDX_DIV_W,                       37);
+    set_cost (t, IDX_ADD_L,                       15);
+    set_cost (t, IDX_SUB_L,                        2);
+    set_cost (t, IDX_MOVEQ,                        7);
+    set_cost (t, IDX_LSL_SHIFT,                   13);
+    set_cost (t, IDX_LSL_SHIFT_STEP,               0);
+    set_cost (t, IDX_MEM_LONG_EXTRA,               1);
+    set_cost (t, IDX_MEM_PREDEC_EXTRA,            40);
+    set_cost (t, IDX_CLR_LONG_PENALTY,             3);
+    set_cost (t, IDX_CLR_WORD_PENALTY,            11);
+    set_cost (t, IDX_PLUS_LEA_OFFSET,             15);
+    set_cost (t, IDX_PLUS_LONG_EXTRA,              3);
+    set_cost (t, IDX_PLUS_SHORT_EXTRA,            11);
+    set_cost (t, IDX_LOGIC_LONG_EXTRA,             5);
+    set_cost (t, IDX_LOGIC_WORD_EXTRA,            29);
+    set_cost (t, IDX_MULT_68000_BASE,             18);
+    set_cost (t, IDX_MULT_68000_BITS,             16);
+    set_cost (t, IDX_MULT_68000_TRANS,            40);
+    set_cost (t, IDX_MULT_68000_WORD_BASE,         3);
+    set_cost (t, IDX_MULT_68000_LONG_MUL,         40);
+    set_cost (t, IDX_MULT_68000_WORD_MUL,         40);
+    set_cost (t, IDX_EXTEND_EXTRA,                 8);
 }
 
 /* ============================================
