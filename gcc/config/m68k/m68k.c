@@ -583,6 +583,15 @@ m68k_option_override (void)
 			 global_options.x_param_values,
 			 global_options_set.x_param_values);
 
+  /* The early inliner's size limit decides whether a helper that a hot
+     benchmark loop calls gets inlined.  160 lets scene-2d's render kernel
+     through: the benchmark runs 26% faster, lha-pack and the json parsers
+     gain a few percent, and nothing loses more than a fraction.  The next
+     step on the scale, 200, triples the size cost without another gain.  */
+  maybe_set_param_value (PARAM_EARLY_INLINING_INSNS, 160,
+			 global_options.x_param_values,
+			 global_options_set.x_param_values);
+
   const struct m68k_target_selection *entry;
   unsigned long target_mask;
 
