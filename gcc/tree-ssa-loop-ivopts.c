@@ -194,6 +194,7 @@ struct iv_use
   unsigned id;		/* The id of the use.  */
   unsigned sub_id;	/* The id of the sub use.  */
   enum use_type type;	/* Type of the use.  */
+  bool doloop_p;	/* Whether this is a doloop comparison use.  */
   struct iv *iv;	/* The induction variable it is based on.  */
   gimple *stmt;		/* Statement in that it occurs.  */
   tree *op_p;		/* The place where it occurs.  */
@@ -229,6 +230,7 @@ struct iv_cand
   unsigned id;		/* The number of the candidate.  */
   bool important;	/* Whether this is an "important" candidate, i.e. such
 			   that it should be considered by all uses.  */
+  bool doloop_p;	/* Whether this is a doloop candidate.  */
   ENUM_BITFIELD(iv_position) pos : 8;	/* Where it is computed.  */
   gimple *incremented_at;/* For original biv, the statement where it is
 			   incremented.  */
@@ -335,6 +337,9 @@ struct ivopts_data
 
   /* The size of version_info array allocated.  */
   unsigned version_info_size;
+
+  /* Whether the loop has a doloop comparison use.  */
+  bool doloop_use_p;
 
   /* The array of information for the ssa names.  */
   struct version_info *version_info;
@@ -2810,7 +2815,7 @@ static struct iv_cand *
 add_candidate_1 (struct ivopts_data *data,
 		 tree base, tree step, bool important, enum iv_position pos,
 		 struct iv_use *use, gimple *incremented_at,
-		 struct iv *orig_iv = NULL)
+		 struct iv *orig_iv = NULL, bool doloop = false)
 {
   unsigned i;
   struct iv_cand *cand = NULL;
@@ -2874,6 +2879,7 @@ add_candidate_1 (struct ivopts_data *data,
     {
       cand = XCNEW (struct iv_cand);
       cand->id = i;
+      cand->doloop_p = doloop;
 
       if (!base && !step)
 	cand->iv = NULL;
@@ -2883,7 +2889,8 @@ add_candidate_1 (struct ivopts_data *data,
       cand->pos = pos;
       if (pos != IP_ORIGINAL && cand->iv)
 	{
-	  cand->var_before = create_tmp_var_raw (TREE_TYPE (base), "ivtmp");
+	  cand->var_before = create_tmp_var_raw (TREE_TYPE (base),
+						 doloop ? "doloop" : "ivtmp");
 	  cand->var_after = cand->var_before;
 	}
       cand->important = important;
@@ -2906,6 +2913,9 @@ add_candidate_1 (struct ivopts_data *data,
       if (dump_file && (dump_flags & TDF_DETAILS))
 	dump_cand (dump_file, cand);
     }
+
+  if (doloop && !cand->doloop_p)
+    cand->doloop_p = true;
 
   if (important && !cand->important)
     {
@@ -3012,16 +3022,120 @@ add_autoinc_candidates (struct ivopts_data *data, tree base, tree step,
 static void
 add_candidate (struct ivopts_data *data,
 	       tree base, tree step, bool important, struct iv_use *use,
-	       struct iv *orig_iv = NULL)
+	       struct iv *orig_iv = NULL, bool doloop = false)
 {
   gcc_assert (use == NULL || use->sub_id == 0);
 
   if (ip_normal_pos (data->current_loop))
     add_candidate_1 (data, base, step, important,
-		     IP_NORMAL, use, NULL, orig_iv);
+		     IP_NORMAL, use, NULL, orig_iv, doloop);
+  /* A doloop candidate needs a decrement followed by a comparison against
+     -1, which decrement_and_branch_until_zero cannot form when the
+     increment sits on the latch edge.  */
   if (ip_end_pos (data->current_loop)
-      && allow_ip_end_pos_p (data->current_loop))
-    add_candidate_1 (data, base, step, important, IP_END, use, NULL, orig_iv);
+      && allow_ip_end_pos_p (data->current_loop)
+      && !doloop)
+    add_candidate_1 (data, base, step, important, IP_END, use, NULL, orig_iv,
+		     doloop);
+}
+
+/* Add one doloop dedicated IV candidate {(niter + 1), +, -1}.  The RTL
+   doloop pass turns a loop counting this down into decrement_and_branch_
+   until_zero, which the m68k backend emits as dbra.  Without a candidate
+   like this ivopts replaces the count by pointer comparisons and the
+   opportunity is lost.  */
+
+static void
+add_iv_candidate_for_doloop (struct ivopts_data *data)
+{
+  struct tree_niter_desc *niter_desc = niter_for_single_dom_exit (data);
+  tree niter, ntype, base;
+
+  if (!niter_desc || !niter_desc->niter)
+    return;
+
+  niter = niter_desc->niter;
+  ntype = TREE_TYPE (niter);
+  if (TREE_CODE (ntype) != INTEGER_TYPE)
+    return;
+
+  base = fold_build2 (PLUS_EXPR, ntype, unshare_expr (niter),
+		      build_int_cst (ntype, 1));
+
+  add_candidate (data, base, build_int_cst (ntype, -1), true, NULL, NULL, true);
+}
+
+/* Find the comparison use that drives the loop latch and mark it as the
+   doloop use.  */
+
+static bool
+find_doloop_use (struct ivopts_data *data)
+{
+  struct loop *loop = data->current_loop;
+  unsigned i;
+
+  for (i = 0; i < data->iv_uses.length (); i++)
+    {
+      struct iv_use *use = data->iv_uses[i];
+      gimple *stmt;
+      basic_block bb;
+      edge true_edge, false_edge;
+
+      if (use->type != USE_COMPARE)
+	continue;
+
+      stmt = use->stmt;
+      if (gimple_code (stmt) != GIMPLE_COND)
+	continue;
+
+      bb = gimple_bb (stmt);
+      extract_true_false_edges_from_block (bb, &true_edge, &false_edge);
+      /* Require an empty latch for now, as the RTL pass does.  */
+      if ((loop->latch == true_edge->dest || loop->latch == false_edge->dest)
+	  && empty_block_p (loop->latch))
+	{
+	  use->doloop_p = true;
+	  if (dump_file && (dump_flags & TDF_DETAILS))
+	    {
+	      fprintf (dump_file, "Doloop cmp iv use: ");
+	      print_gimple_stmt (dump_file, stmt, 0, TDF_DETAILS);
+	    }
+	  return true;
+	}
+    }
+
+  return false;
+}
+
+/* Predict whether the RTL doloop pass will transform this loop, and if so
+   mark the comparison use so that a counting candidate is kept.  Kept to the
+   target independent checks 16.x performs, since 6.5 has no
+   targetm.predict_doloop_p hook.  */
+
+static void
+analyze_and_mark_doloop_use (struct ivopts_data *data)
+{
+  struct loop *loop = data->current_loop;
+  struct tree_niter_desc *niter_desc;
+
+  data->doloop_use_p = false;
+
+  if (!single_dom_exit (loop))
+    return;
+
+  niter_desc = niter_for_single_dom_exit (data);
+  if (!niter_desc || !niter_desc->niter)
+    return;
+  if (niter_desc->may_be_zero && !integer_zerop (niter_desc->may_be_zero))
+    return;
+
+  if (find_doloop_use (data))
+    {
+      data->doloop_use_p = true;
+      if (dump_file && (dump_flags & TDF_DETAILS))
+	fprintf (dump_file, "Predict loop %d can perform doloop optimization"
+		 " later.\n", loop->num);
+    }
 }
 
 /* Adds standard iv candidates.  */
@@ -5691,6 +5805,7 @@ determine_use_iv_cost_condition (struct ivopts_data *data,
       depends_on = depends_on_elim;
       depends_on_elim = NULL;
       inv_expr_id = elim_inv_expr_id;
+
     }
   else
     {
@@ -5700,6 +5815,16 @@ determine_use_iv_cost_condition (struct ivopts_data *data,
       bound = NULL_TREE;
       comp = ERROR_MARK;
       inv_expr_id = express_inv_expr_id;
+    }
+
+  /* A doloop candidate exists only to serve the doloop comparison: that
+     pair is slightly cheaper than free, otherwise the pointer
+     representation ties with it, the smaller candidate set wins the tie and
+     the counting loop is thrown away again.  */
+  if (use->doloop_p && cand->doloop_p && !infinite_cost_p (cost))
+    {
+      cost = no_cost;
+      cost.cost -= 1;
     }
 
   set_use_iv_cost (data, use, cand, cost, depends_on, bound, comp, inv_expr_id);
@@ -5815,6 +5940,10 @@ find_iv_candidates (struct ivopts_data *data)
   /* Add induction variables derived from uses.  */
   add_iv_candidate_for_uses (data);
 
+  /* Add the doloop dedicated iv, if the loop is predicted to become one.  */
+  if (data->doloop_use_p)
+    add_iv_candidate_for_doloop (data);
+
   set_autoinc_for_original_candidates (data);
 
   /* Record the important candidates.  */
@@ -5925,16 +6054,22 @@ determine_iv_cost (struct ivopts_data *data, struct iv_cand *cand)
      or a const set.  */
   if (cost_base.cost == 0)
     cost_base.cost = COSTS_N_INSNS (1);
-  cost_step = add_cost (data->speed, TYPE_MODE (TREE_TYPE (base)));
+  /* A doloop decrement is free: the RTL pass folds it into dbra.  */
+  if (cand->doloop_p)
+    cost_step = 0;
+  else
+    cost_step = add_cost (data->speed, TYPE_MODE (TREE_TYPE (base)));
 
   cost = cost_step + adjust_setup_cost (data, cost_base.cost);
 
   /* Prefer the original ivs unless we may gain something by replacing it.
      The reason is to make debugging simpler; so this is not relevant for
      artificial ivs created by other optimization passes.  */
-  if (cand->pos != IP_ORIGINAL
-      || !SSA_NAME_VAR (cand->var_before)
-      || DECL_ARTIFICIAL (SSA_NAME_VAR (cand->var_before)))
+  if ((cand->pos != IP_ORIGINAL
+       || !SSA_NAME_VAR (cand->var_before)
+       || DECL_ARTIFICIAL (SSA_NAME_VAR (cand->var_before)))
+      /* Prefer doloop as well.  */
+      && !cand->doloop_p)
     cost++;
 
   /* Prefer not to insert statements into latch unless there are some
@@ -7857,6 +7992,10 @@ tree_ssa_iv_optimize_loop (struct ivopts_data *data, struct loop *loop)
   group_address_uses (data);
   if (n_iv_uses (data) > MAX_CONSIDERED_USES)
     goto finish;
+
+  /* Predict whether the RTL doloop pass will convert this loop; if so mark
+     the comparison use so a counting iv is kept for it.  */
+  analyze_and_mark_doloop_use (data);
 
   /* Finds candidates for the induction variables (item 2).  */
   find_iv_candidates (data);
