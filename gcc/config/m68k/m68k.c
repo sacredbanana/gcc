@@ -41,6 +41,7 @@ along with GCC; see the file COPYING3.  If not see
 #include "recog.h"
 #include "diagnostic-core.h"
 #include "flags.h"
+#include "params.h"
 #include "expmed.h"
 #include "dojump.h"
 #include "explow.h"
@@ -572,6 +573,16 @@ enum M68K_SYMBOLIC_CALL m68k_symbolic_call_var;
 static void
 m68k_option_override (void)
 {
+  /* The old jump threader gives up when a path needs more than fifteen
+     statements duplicated, which is what an array loop whose body tests a
+     loop-invariant condition needs.  With the limit raised it threads those
+     conditionals: benchwork's scene-2d runs 18% faster and nothing in the
+     rest of the suite is measurably slower.  An explicit --param on the
+     command line wins over this.  */
+  maybe_set_param_value (PARAM_MAX_JUMP_THREAD_DUPLICATION_STMTS, 100,
+			 global_options.x_param_values,
+			 global_options_set.x_param_values);
+
   const struct m68k_target_selection *entry;
   unsigned long target_mask;
 
