@@ -3275,6 +3275,7 @@ expand_mult (machine_mode mode, rtx op0, rtx op1, rtx target,
       rtx fake_reg;
       HOST_WIDE_INT coeff;
       bool is_neg;
+      bool neg_result = false;
       int mode_bitsize;
 
       if (op1 == CONST0_RTX (mode))
@@ -3333,11 +3334,55 @@ expand_mult (machine_mode mode, rtx op0, rtx op1, rtx target,
 	 such a terrible slowdown sometimes that it seems better to always
 	 use synth_mult.  */
 
+      /* Multiplication by a negative power of two.  For modes no wider than
+	 HOST_WIDE_INT the coefficient used to be handed to synth_mult as an
+	 unsigned value; for a negative power of two that value has almost
+	 every bit set, so no shift or add sequence fits into max_cost and the
+	 multiply ended up in a library call: -4 * x became __mulsi3 while
+	 4 * x became a shift.  Multiplying by the positive value and negating
+	 fixes that, but only where it is actually cheaper -- a target with a
+	 fast multiply (m68k's muls.l) wants the single multiplication.  */
+      if (is_neg && mode_bitsize <= HOST_BITS_PER_WIDE_INT
+	  && coeff != HOST_WIDE_INT_MIN
+	  && EXACT_POWER_OF_2_OR_ZERO_P (-coeff)
+	  && optab_handler (neg_optab, mode) != CODE_FOR_nothing)
+	{
+	  rtx cost_reg = gen_raw_REG (mode, LAST_VIRTUAL_REGISTER + 1);
+	  rtx cost_reg2 = gen_raw_REG (mode, LAST_VIRTUAL_REGISTER + 2);
+	  /* Use a register as the second operand: with a constant the m68k
+	     cost model reports the cost of the shift this very code path is
+	     trying to replace, which would make the comparison meaningless.  */
+	  int mul_cost = set_src_cost (gen_rtx_MULT (mode, cost_reg, cost_reg2),
+				       mode, speed);
+	  int alt_cost
+	    = (set_src_cost (gen_rtx_ASHIFT (mode, cost_reg,
+					     GEN_INT (floor_log2 (-coeff))),
+			     mode, speed)
+	       + set_src_cost (gen_rtx_NEG (mode, cost_reg), mode, speed));
+
+	  /* Without a hardware multiply the alternative to shift and negate
+	     is a library call, so take it even when the cost model claims
+	     the multiply is cheap -- it describes a shift the expander
+	     cannot deliver for a negative coefficient.  */
+	  if (optab_handler (smul_optab, mode) == CODE_FOR_nothing
+	      || alt_cost < mul_cost)
+	    {
+	      coeff = -coeff;
+	      is_neg = false;
+	      neg_result = true;
+	    }
+	}
+
       /* Special case powers of two.  */
       if (EXACT_POWER_OF_2_OR_ZERO_P (coeff)
 	  && !(is_neg && mode_bitsize > HOST_BITS_PER_WIDE_INT))
-	return expand_shift (LSHIFT_EXPR, mode, op0,
-			     floor_log2 (coeff), target, unsignedp);
+	{
+	  rtx temp = expand_shift (LSHIFT_EXPR, mode, op0,
+				   floor_log2 (coeff), target, unsignedp);
+	  if (neg_result)
+	    return expand_unop (mode, neg_optab, temp, target, 0);
+	  return temp;
+	}
 
       fake_reg = gen_raw_REG (mode, LAST_VIRTUAL_REGISTER + 1);
 
@@ -3379,8 +3424,14 @@ expand_mult (machine_mode mode, rtx op0, rtx op1, rtx target,
 	 calculation of the synth_mult.  */
       max_cost = set_src_cost (gen_rtx_MULT (mode, fake_reg, op1), mode, speed);
       if (choose_mult_variant (mode, coeff, &algorithm, &variant, max_cost))
-	return expand_mult_const (mode, op0, coeff, target,
-				  &algorithm, variant);
+	{
+	  rtx temp = expand_mult_const (mode, op0, coeff,
+					neg_result ? NULL_RTX : target,
+					&algorithm, variant);
+	  if (neg_result)
+	    return expand_unop (mode, neg_optab, temp, target, 0);
+	  return temp;
+	}
     }
  skip_synth:
 
