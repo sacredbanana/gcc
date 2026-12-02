@@ -9636,7 +9636,12 @@ get_random_number (void)
   unsigned HOST_WIDE_INT ret = 0;
   int fd; 
 
-  fd = open ("/dev/urandom", O_RDONLY); 
+#ifdef __amiga__
+  /* AmigaDOS has no /dev (see HOST_BIT_BUCKET in system.h).  */
+  fd = -1;
+#else
+  fd = open ("/dev/urandom", O_RDONLY);
+#endif
   if (fd >= 0)
     {
       read (fd, &ret, sizeof (HOST_WIDE_INT));

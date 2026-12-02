@@ -255,7 +255,12 @@ init_local_tick (void)
       /* Try urandom first. Time of day is too likely to collide. 
 	 In case of any error we just use the local tick. */
 
+#ifdef __amiga__
+      /* AmigaDOS has no /dev (see HOST_BIT_BUCKET in system.h).  */
+      int fd = -1;
+#else
       int fd = open ("/dev/urandom", O_RDONLY);
+#endif
       if (fd >= 0)
         {
           if (read (fd, &random_seed, sizeof (random_seed))

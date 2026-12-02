@@ -699,6 +699,12 @@ extern int vsnprintf (char *, size_t, const char *, va_list);
 /* Provide a default for the HOST_BIT_BUCKET.
    This suffices for POSIX-like hosts.  */
 
+#if defined(__amiga__) && !defined(HOST_BIT_BUCKET)
+/* AmigaDOS has no /dev: "/dev/null" is dev/null in the parent directory,
+   or a requester for a volume "dev" where a Unix path patch is running.  */
+#define HOST_BIT_BUCKET "NIL:"
+#endif
+
 #ifndef HOST_BIT_BUCKET
 #define HOST_BIT_BUCKET "/dev/null"
 #endif
