@@ -705,6 +705,14 @@ extern int vsnprintf (char *, size_t, const char *, va_list);
 #define HOST_BIT_BUCKET "NIL:"
 #endif
 
+#if defined(__amiga__) && !defined(HOST_LACKS_INODE_NUMBERS)
+/* stat() takes st_ino from fib_DiskKey, which is not unique on every
+   filesystem: PFS3 returns the same key for all directories of a volume,
+   so cc1 dropped every system include directory but the first one as a
+   "duplicate".  Compare canonical names instead, as on Windows.  */
+#define HOST_LACKS_INODE_NUMBERS
+#endif
+
 #ifndef HOST_BIT_BUCKET
 #define HOST_BIT_BUCKET "/dev/null"
 #endif
